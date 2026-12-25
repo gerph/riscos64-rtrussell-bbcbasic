@@ -99,10 +99,10 @@ riscosswi.o: riscosswi.s
 #	cp bbcbasic ../../
 
 %.o: %.c
-	${CC} ${CFLAGS} -c -o $@ $?
+	${CC} ${CFLAGS} -c -o $@ $<
 
 %.o: %.s
-	${AS} ${AFLAGS} -o $@ $?
+	${AS} ${AFLAGS} -o $@ $<
 
 ${TARGET},ff8: ${OBJS}
 	${LD} -aif ${OBJS} -lcrt -o $@
