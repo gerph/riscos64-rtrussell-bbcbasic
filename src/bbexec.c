@@ -3735,6 +3735,10 @@ VAR xeq (void)
                             }
                         }
                     }
+
+                    /* Discard any string parameters we stacked. This must follow the
+                       outputs, as the SWI may have returned a pointer into them. */
+                    esp = oldesp ;
                 }
             }
 #else

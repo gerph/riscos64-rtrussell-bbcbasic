@@ -1,0 +1,83 @@
+REM >systest
+REM Check that SYS does not leave its string parameters on the stack.
+REM RISC OS only. Exits with an error if a check fails.
+REM There is no error handler, as the default one reports the line and exits with
+REM an error, and ON ERROR ERROR EXT never finishes in the 64-bit version.
+
+REM Every length from 0 to 9, to cover each padding of the stacked string
+PRINT "FOR"
+total% = 0
+FOR len% = 0 TO 9
+    SYS "OS_WriteC", 46
+    SYS "OS_Write0", STRING$(len%, "x")
+    total% += 1
+NEXT
+PRINT
+PROCcheck(total% = 10, "FOR count")
+
+PRINT "REPEAT"
+total% = 0
+REPEAT
+    total% += 1
+    SYS "OS_Write0", "hello "
+UNTIL total% = 3
+PRINT
+PROCcheck(total% = 3, "REPEAT count")
+
+PRINT "WHILE"
+total% = 0
+WHILE total% < 3
+    total% += 1
+    SYS "OS_Write0", "hello "
+ENDWHILE
+PRINT
+PROCcheck(total% = 3, "WHILE count")
+
+PRINT "PROC and FN"
+keep% = 42
+PROCwrite("hello")
+PROCcheck(keep% = 42, "LOCAL restored by PROC")
+PROCcheck(FNwrite("hello") = 7, "FN result")
+PROCcheck(keep% = 42, "LOCAL restored by FN")
+
+PRINT "Several strings"
+FOR i% = 1 TO 2
+    SYS "XOS_SetVarVal", "BASICTest$Sys", "value", 5, 0, 0
+NEXT
+SYS "OS_CLI", "Unset BASICTest$Sys"
+
+REM R1 is returned as a pointer into the string which was passed
+PRINT "Returned pointer into a parameter"
+FOR i% = 1 TO 2
+    rest$ = ""
+    SYS "OS_ReadUnsigned", 10, "12,hello" TO , rest$, value%
+    PROCcheck(value% = 12, "OS_ReadUnsigned value")
+    PROCcheck(rest$ = ",hello", "OS_ReadUnsigned string")
+NEXT
+
+PRINT "Error returned by an X SWI"
+FOR i% = 1 TO 2
+    SYS "XOS_CLI", "NoSuchCommandForSysTest" TO ; flags%
+    PROCcheck((flags% AND 1) = 1, "V flag")
+NEXT
+
+PRINT "All SYS checks passed"
+END
+
+DEFPROCwrite(text$)
+LOCAL keep%
+keep% = 1
+SYS "OS_Write0", text$
+PRINT
+ENDPROC
+
+DEFFNwrite(text$)
+LOCAL keep%
+keep% = 7
+SYS "OS_Write0", text$
+PRINT
+= keep%
+
+DEFPROCcheck(ok%, name$)
+IF NOT ok% THEN ERROR 1, "Failed: " + name$
+ENDPROC
