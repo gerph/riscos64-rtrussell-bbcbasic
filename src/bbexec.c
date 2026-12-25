@@ -2377,9 +2377,33 @@ VAR xeq (void)
 #endif
 				{
 				VAR v ;
-				int n = expri () ;
+				int n ;
+#ifdef __riscos
+				int ext = 0 ;
+				if (nxt () == TEXTR)
+				    {
+					esi++ ;
+					ext = 1 ;
+				    }
+#endif
+				n = expri () ;
 				comma () ;
 				v = exprs () ;
+#ifdef __riscos
+				if (ext)
+				    {
+					/* ERROR EXT leaves BASIC and gives the error to whatever
+					   started it, ignoring any ON ERROR handler */
+					static _kernel_oserror exterr ;
+					int len = v.s.l ;
+					if (len > (int) sizeof(exterr.errmess) - 1)
+						len = sizeof(exterr.errmess) - 1 ;
+					exterr.errnum = n ;
+					memcpy (exterr.errmess, v.s.p + zero, len) ;
+					exterr.errmess[len] = 0 ;
+					_kernel_raise_error (&exterr) ;
+				    }
+#endif
 				memcpy (buff, v.s.p + zero, v.s.l) ;
 				*(buff + v.s.l) = 0 ;
 				error (n, buff) ;

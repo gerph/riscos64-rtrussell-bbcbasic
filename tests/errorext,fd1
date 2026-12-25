@@ -1,0 +1,25 @@
+REM >errorext
+REM Check that ERROR EXT leaves BASIC, ignoring all the error handlers.
+REM RISC OS only. The checks pass if BASIC exits with the error number &4D and
+REM the message "Checked: Test error". It must not hang or print "Failed".
+ON ERROR PRINT "Failed: the outer handler was used" : END
+
+PRINT "ERROR is trapped by a local handler"
+PROCtrapped
+PRINT "ERROR EXT is not trapped"
+PRINT FNexternal
+PRINT "Failed: execution continued"
+END
+
+DEFPROCtrapped
+LOCAL ERROR
+ON ERROR LOCAL IF ERR = 77 THEN ENDPROC ELSE PRINT "Failed: wrong error" : END
+ERROR 77, "Test error"
+PRINT "Failed: the error was not raised"
+ENDPROC
+
+DEFFNexternal
+LOCAL ERROR
+ON ERROR LOCAL ERROR EXT ERR, "Checked: " + REPORT$
+ERROR 77, "Test error"
+= 0
