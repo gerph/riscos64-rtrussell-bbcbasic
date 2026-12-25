@@ -1,5 +1,11 @@
 dockcross-linux-arm64
+
+# C library, and the tools installed from it
 clib/
-bbcbasic,ff8
-bbcbasic.bin
-bbcbasic.syms
+tools/
+
+# Build outputs
+*,ff8
+*.bin
+*.elf
+*.syms
