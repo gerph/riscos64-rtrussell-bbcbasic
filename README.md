@@ -32,6 +32,9 @@ The RISC OS 64 port has changed the BASIC implementation in the following areas 
 * Added support for integer, floating point and string parameters in RISC OS `SYS` calls.
 * Fixed the sense of the `_kernel_oscli` result handling used by command execution.
 * Fixed `OS_BPut` file output so that BASIC file writes are passed to RISC OS correctly.
+* Fixed `SYS` leaving its string parameters on the stack, which broke any loop or procedure
+  around it.
+* Added `ERROR EXT`, which leaves BASIC and gives the error to whatever started it.
 
 ### Program Loading
 

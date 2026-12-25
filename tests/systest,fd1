@@ -2,7 +2,7 @@ REM >systest
 REM Check that SYS does not leave its string parameters on the stack.
 REM RISC OS only. Exits with an error if a check fails.
 REM There is no error handler, as the default one reports the line and exits with
-REM an error, and ON ERROR ERROR EXT never finishes in the 64-bit version.
+REM an error. Run it with -quit, or BASIC returns to its prompt instead.
 
 REM Every length from 0 to 9, to cover each padding of the stacked string
 PRINT "FOR"
