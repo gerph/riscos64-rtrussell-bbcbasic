@@ -84,7 +84,7 @@ The RISC OS 64 port has changed the BASIC implementation in the following areas 
 * Fixed `ELLIPSE` drawing so that ellipses are rendered with the correct shape.
 * Fixed a multiply overflow test in expression evaluation.
 * Added inline arithmetic operation updates from the upstream interpreter.
-* Pulled in upstream Console Mode updates through v0.50 and BBCSDL updates through v1.43b,
+* Pulled in upstream Console Mode updates through v0.51 and BBCSDL updates through v1.45a,
   bringing the RISC OS port up to date with the shared interpreter changes.
 
 # Original README
