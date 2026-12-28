@@ -55,11 +55,30 @@ FOR i% = 1 TO 2
     PROCcheck(rest$ = ",hello", "OS_ReadUnsigned string")
 NEXT
 
+REM OS_IntOn returns its registers unchanged
+PRINT "Temporary strings with their own terminator"
+z$ = CHR$0
+SYS "OS_IntOn", "aaa" + z$, "bbb" + z$, "ccc" + z$ TO a$, b$, c$
+PROCcheck(a$ = "aaa" AND b$ = "bbb" AND c$ = "ccc", "three terminated strings")
+SYS "OS_IntOn", "aaa" + z$, "bbb" TO a$, b$
+PROCcheck(a$ = "aaa" AND b$ = "bbb", "terminated string, then plain")
+SYS "OS_IntOn", "aaa" + z$, LEN(STR$(1234)) TO a$, b%
+PROCcheck(a$ = "aaa" AND b% = 4, "terminated string, then a number")
+SYS "OS_IntOn", LEFT$("aaaz", 3) + z$, FNterminated("bbb") TO a$, b$
+PROCcheck(a$ = "aaa" AND b$ = "bbb", "results of functions")
+
 PRINT "Error returned by an X SWI"
 FOR i% = 1 TO 2
     SYS "XOS_CLI", "NoSuchCommandForSysTest" TO ; flags%
     PROCcheck((flags% AND 1) = 1, "V flag")
 NEXT
+
+REM A variable must not be copied, as the SWI may write to it. This is last as the
+REM 32-bit BASIC fails it: it copies every string.
+PRINT "Variable used as a buffer"
+buffer$ = STRING$(15, " ") + z$
+SYS "OS_ConvertCardinal4", 1234, buffer$, 16
+PROCcheck(LEFT$(buffer$, 4) = "1234", "buffer in a variable")
 
 PRINT "All SYS checks passed"
 END
@@ -77,6 +96,9 @@ keep% = 7
 SYS "OS_Write0", text$
 PRINT
 = keep%
+
+DEFFNterminated(text$)
+= text$ + CHR$0
 
 DEFPROCcheck(ok%, name$)
 IF NOT ok% THEN ERROR 1, "Failed: " + name$
