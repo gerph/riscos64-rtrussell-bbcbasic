@@ -35,6 +35,7 @@ The RISC OS 64 port has changed the BASIC implementation in the following areas 
 * Fixed `SYS` leaving its string parameters on the stack, which broke any loop or procedure
   around it.
 * Added `ERROR EXT`, which leaves BASIC and gives the error to whatever started it.
+* Aligned the blocks reserved by `DIM` to 8 bytes, as many SWIs need them aligned to a word.
 
 ### Program Loading
 
