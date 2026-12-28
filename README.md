@@ -34,6 +34,7 @@ The RISC OS 64 port has changed the BASIC implementation in the following areas 
 * Fixed `OS_BPut` file output so that BASIC file writes are passed to RISC OS correctly.
 * Fixed `SYS` leaving its string parameters on the stack, which broke any loop or procedure
   around it.
+* Fixed `SYS` string parameters ending in `CHR$0` being overwritten by later parameters.
 * Added `ERROR EXT`, which leaves BASIC and gives the error to whatever started it.
 
 ### Program Loading

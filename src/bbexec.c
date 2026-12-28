@@ -3604,7 +3604,17 @@ VAR xeq (void)
 						v = expr () ;
 						if (v.s.t == -1)
 						    {
-							if ((v.s.l != 0) &&
+#ifdef __riscos
+							/* A temporary string must be copied, even if it is terminated,
+							   or a later parameter could overwrite it. */
+							char *str = v.s.p + (char *) zero ;
+							char *tmp = tmps.p + (char *) zero ;
+							int istemp = ((str >= accs) && (str < accs + ACCSLEN)) ||
+								((str >= tmp) && (str < tmp + tmps.l)) ;
+#else
+							const int istemp = 0 ;
+#endif
+							if ((v.s.l != 0) && !istemp &&
 								(*(v.s.p + v.s.l + (char *) zero - 1) == 0))
 								parm.i[ni++] = (size_t) (v.s.p + zero) ; // use in-situ
 							else
