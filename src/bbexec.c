@@ -4043,9 +4043,14 @@ VAR xeq (void)
 							if (n < 0)
 								error (10, NULL) ; // 'Bad DIM'
 							edx = pfree + (char *) zero ;
+#ifdef __riscos
+							/* Programs expect blocks to be aligned to a word, as many SWIs
+							   need it. Use 8 bytes, to suit blocks holding 64-bit values. */
+							edx = (char *) (((size_t) edx + 7) & ~(size_t) 7) ;
+#endif
 							if ((edx + n + STACK_NEEDED) > (char*) esp)
 								error (11, NULL) ; // 'DIM space'
-							pfree += n ;
+							pfree = edx + n - (char *) zero ;
 						    }
 						memset (edx, 0, n) ;
 						v.i.t = 0 ;

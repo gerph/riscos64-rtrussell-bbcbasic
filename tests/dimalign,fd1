@@ -1,0 +1,67 @@
+REM >dimalign
+REM Check that the blocks given by DIM are aligned, and do not overlap.
+REM RISC OS only. Exits with an error if a check fails.
+REM There is no error handler, as the default one reports the line and exits with
+REM an error. Run it with -quit, or BASIC returns to its prompt instead.
+
+REM The 32-bit BASIC aligns to 4 bytes, so change this to 4 to run it there
+align% = 8
+DIM block%(40)
+
+PRINT "Blocks of each size"
+FOR size% = 1 TO 40
+    DIM b% size% - 1
+    PROCaligned(b%, "size " + STR$(size%))
+    block%(size%) = b%
+    FOR i% = 0 TO size% - 1
+        b%?i% = size%
+    NEXT
+    REM Move the end of the heap by differing amounts
+    dummy% = EVAL("FNstring(" + STR$(size%) + ")")
+NEXT
+
+PRINT "Contents kept"
+FOR size% = 1 TO 40
+    b% = block%(size%)
+    FOR i% = 0 TO size% - 1
+        PROCcheck(b%?i% = size%, "contents of size " + STR$(size%))
+    NEXT
+NEXT
+
+PRINT "Blocks made in a procedure"
+FOR size% = 1 TO 40
+    PROCblock(size%)
+NEXT
+
+PRINT "Empty blocks"
+REM Create the variables first, as they take space from the heap
+first% = 0
+second% = 0
+DIM b% 0
+DIM first% -1
+DIM second% -1
+PROCaligned(first%, "empty block")
+PROCcheck(first% = second%, "empty blocks use no space")
+PROCcheck(first% > b%, "empty block follows the last block")
+
+PRINT "All DIM checks passed"
+END
+
+DEFPROCblock(size%)
+LOCAL b%
+DIM b% size% - 1
+PROCaligned(b%, "size " + STR$(size%) + " in a procedure")
+ENDPROC
+
+DEFFNstring(len%)
+LOCAL text$
+text$ = STRING$(len%, "x")
+= LEN(text$)
+
+DEFPROCaligned(address%, name$)
+PROCcheck((address% AND (align% - 1)) = 0, "alignment of " + name$)
+ENDPROC
+
+DEFPROCcheck(ok%, name$)
+IF NOT ok% THEN ERROR 1, "Failed: " + name$
+ENDPROC
